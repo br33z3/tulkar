@@ -8,6 +8,12 @@ Built with Rust and [Tauri](https://tauri.app). Everything runs locally; Tulkar 
 
 > Screenshots show synthetic demo data.
 
+## Download
+
+Get the latest standalone executable from the [Releases page](https://github.com/br33z3/tulkar/releases/latest). There is no installer: put `tulkar-*.exe` anywhere and run it.
+
+The executable is not code-signed, so Windows SmartScreen warns about an unknown publisher the first time ("More info", then "Run anyway"). Each release lists its SHA-256 so you can check the download, or you can [build from source](#build-and-run).
+
 ## Features
 
 ### Live overview
