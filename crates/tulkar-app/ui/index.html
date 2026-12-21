@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulkar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="titlebar" data-tauri-drag-region>
+  <span class="brand" data-tauri-drag-region>Tulkar</span>
+  <span class="host" id="host" data-tauri-drag-region></span>
+  <span class="pill" id="mode"></span>
+  <div class="winbtns">
+    <button id="win-min" aria-label="Minimize"><svg aria-hidden="true" viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button id="win-max" aria-label="Maximize"><svg aria-hidden="true" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/></svg></button>
+    <button id="win-close" class="close" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <button data-view="overview" class="active" aria-label="Overview" title="Overview"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg></button>
+    <button data-view="processes" aria-label="Processes" title="Processes"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4h14M6 10h11M9 16h8"/></svg></button>
+    <button data-view="network" aria-label="Network" title="Network"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c3 3 3 12 0 15M10 2.5c-3 3-3 12 0 15"/></svg></button>
+    <button data-view="disk" aria-label="Disk and files" title="Disk and files"><svg aria-hidden="true" viewBox="0 0 20 20"><ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M3 10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></button>
+    <button data-view="timeline" aria-label="Timeline" title="Timeline"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg></button>
+    <button data-view="firewall" aria-label="Firewall" title="Firewall"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.6-6 8.2-3.5-1.6-6-4.5-6-8.2V4.7z"/><path d="M7.5 10l1.8 1.8 3.4-3.6"/></svg><i class="badge" id="fw-badge" hidden></i></button>
+    <button data-view="settings" class="last" aria-label="Settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></svg></button>
+  </nav>
+
+  <main>
+    <section class="view" id="view-overview">
+      <div class="glass diag" id="diag"><span class="dot"></span><span id="diag-text">Waiting for data</span></div>
+      <div class="cards">
+        <article class="glass card" id="card-cpu"><div class="card-head"><span>CPU</span><span class="meta"></span></div><div class="big"><span class="val">–</span><span class="unit"> %</span></div><svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg><div class="sub"></div></article>
+        <article class="glass card" id="card-mem"><div class="card-head"><span>Memory</span><span class="meta"></span></div><div class="big"><span class="val">–</span><span class="unit"> %</span></div><svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg><div class="sub"></div></article>
+        <article class="glass card" id="card-disk"><div class="card-head"><span>Disk</span><span class="meta"></span></div><div class="big"><span class="val">–</span><span class="unit"> %</span></div><svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg><div class="sub"></div></article>
+        <article class="glass card" id="card-gpu"><div class="card-head"><span>GPU</span><span class="meta"></span></div><div class="big"><span class="val">–</span><span class="unit"> %</span></div><svg class="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg><div class="sub"></div></article>
+      </div>
+      <div class="split">
+        <article class="glass panel grow3">
+          <div class="panel-head"><h2>Cores</h2><span class="meta" id="cores-meta"></span></div>
+          <div class="cores" id="cores"></div>
+        </article>
+        <article class="glass panel grow2">
+          <div class="panel-head"><h2>Memory breakdown</h2><span class="meta" id="mem-meta"></span></div>
+          <div class="stack" id="mem-stack"></div>
+          <div class="stack-legend" id="mem-legend"></div>
+        </article>
+      </div>
+      <div class="split">
+        <article class="glass panel grow3">
+          <div class="panel-head"><h2>Top resource consumers</h2>
+            <div class="seg" id="top-mode" role="group" aria-label="Sort by">
+              <button data-mode="cpu">CPU</button><button data-mode="mem" class="active">Memory</button><button data-mode="disk">Disk</button><button data-mode="net">Network</button>
+            </div>
+          </div>
+          <div id="top-list" class="toplist"></div>
+        </article>
+        <article class="glass panel grow2">
+          <div class="panel-head"><h2>Network</h2><span class="meta" id="net-count"></span></div>
+          <div class="chips"><span class="chip down" id="net-rx">↓ –</span><span class="chip up" id="net-tx">↑ –</span></div>
+          <svg class="spark tall" id="net-spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="net-list" class="kv"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="view-processes" hidden>
+      <div class="glass toolbar">
+        <label class="sr" for="proc-search">Search processes</label>
+        <input id="proc-search" type="search" placeholder="chrome.exe" autocomplete="off">
+        <label class="check"><input type="checkbox" id="proc-tree"> Tree view</label>
+        <span class="meta" id="proc-count"></span>
+      </div>
+      <article class="glass panel graphpanel" id="proc-graph" hidden>
+        <div class="panel-head"><h2 id="graph-title"></h2><div class="btnrow" id="graph-actions" style="margin:0 auto 0 4px"></div>
+          <div class="legend static"><span><i style="background:var(--violet)"></i>Process</span><span><i style="background:var(--teal)"></i>Network endpoint</span><span><i style="background:var(--amber)"></i>File</span></div>
+        </div>
+        <svg id="graph-svg" viewBox="0 0 1000 340" role="img" aria-label="Parent and child processes of the selected process, the addresses it connects to and the files it accesses"></svg>
+      </article>
+      <div class="split fill">
+        <div class="glass tablewrap grow3"><table id="proc-table"><thead><tr>
+          <th data-key="name" class="w-name">Name</th><th data-key="pid" class="num">PID</th><th data-key="cpu_percent" class="num">CPU %</th><th data-key="private_bytes" class="num">Memory</th><th data-key="disk" class="num">Disk</th><th data-key="net" class="num">Network</th><th data-key="gpu_percent" class="num">GPU %</th><th data-key="threads" class="num">Threads</th><th data-key="handles" class="num">Handles</th><th data-key="user">User</th>
+        </tr></thead><tbody></tbody></table></div>
+        <aside class="glass panel detail" id="proc-detail" hidden></aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-network" hidden>
+      <div class="cards" id="iface-cards"></div>
+      <div class="glass toolbar">
+        <div class="seg" id="net-tabs" role="group" aria-label="Network view"><button data-tab="flows" class="active">Traffic</button><button data-tab="conns">Connections</button><button data-tab="dns">DNS</button></div>
+        <label class="sr" for="net-search">Search network entries</label>
+        <input id="net-search" type="search" placeholder="443" autocomplete="off">
+        <label class="check addr-only"><input type="checkbox" id="net-local" checked> Hide local addresses</label>
+        <label class="check conn-only"><input type="checkbox" id="net-listen"> Listening ports only</label>
+        <span class="meta" id="conn-count"></span>
+      </div>
+      <div class="glass tablewrap"><table id="net-table"><thead></thead><tbody></tbody></table><p class="empty" id="net-empty" hidden></p></div>
+    </section>
+
+    <section class="view" id="view-disk" hidden>
+      <div class="cards" id="disk-cards"></div>
+      <div class="glass toolbar">
+        <h2>File activity</h2>
+        <label class="sr" for="file-search">Search files</label>
+        <input id="file-search" type="search" placeholder="AppData" autocomplete="off">
+        <span class="meta" id="file-count"></span>
+      </div>
+      <div class="glass tablewrap"><table id="file-table"><thead><tr>
+        <th style="width:18%">Process</th><th class="num" style="width:8%">PID</th><th class="num" style="width:11%">Read</th><th class="num" style="width:11%">Write</th><th>File</th><th style="width:96px"><span class="sr">Actions</span></th>
+      </tr></thead><tbody></tbody></table><p class="empty" id="file-empty" hidden></p></div>
+    </section>
+
+    <section class="view" id="view-timeline" hidden>
+      <div class="glass toolbar">
+        <h2>Timeline</h2>
+        <div class="seg" id="tl-range" role="group" aria-label="Time range"><button data-minutes="5">5 min</button><button data-minutes="15" class="active">15 min</button><button data-minutes="60">60 min</button></div>
+        <div class="legend" id="tl-legend" role="group" aria-label="Metrics shown">
+          <button data-metric="cpu" class="active"><i style="background:var(--violet)"></i>CPU</button>
+          <button data-metric="mem" class="active"><i style="background:var(--teal)"></i>Memory</button>
+          <button data-metric="disk" class="active"><i style="background:var(--amber)"></i>Disk</button>
+          <button data-metric="gpu" class="active"><i style="background:var(--pink)"></i>GPU</button>
+        </div>
+        <span class="meta" id="tl-note"></span>
+      </div>
+      <div class="glass panel chartpanel">
+        <svg id="tl-chart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="CPU, memory, disk and GPU usage over the selected range"></svg>
+        <div class="axis" id="tl-axis"></div>
+      </div>
+      <div class="split fill">
+        <article class="glass panel grow3 scroll" id="tl-detail"></article>
+        <article class="glass panel grow2 scroll">
+          <div class="panel-head"><h2>Captured incidents</h2><span class="meta" id="tl-count"></span></div>
+          <div id="tl-incidents" class="incidents"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="view-firewall" hidden>
+      <article class="glass panel wallpanel">
+        <svg id="fw-scene" viewBox="0 0 1000 280" role="img" aria-label="Default behavior the firewall applies to outbound and inbound traffic, with rule counts"></svg>
+      </article>
+      <div class="split" id="fw-mid">
+        <article class="glass panel grow3">
+          <div class="panel-head"><h2>Suspicious activity</h2><span class="meta" id="fw-find-count"></span></div>
+          <div id="fw-findings" class="incidents"></div>
+        </article>
+        <article class="glass panel grow2">
+          <div class="panel-head"><h2>Tulkar blocks</h2><span class="meta" id="fw-owned-count"></span></div>
+          <form id="fw-form" class="blockform">
+            <label class="sr" for="fw-target">IP address or application path to block</label>
+            <input id="fw-target" type="text" placeholder="203.0.113.7" autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn">Block</button>
+          </form>
+          <p class="hint" id="fw-form-hint">IP address or full path of an .exe file. One block rule is added for each direction.</p>
+          <div id="fw-owned" class="incidents"></div>
+        </article>
+      </div>
+      <div class="glass toolbar">
+        <h2>All rules</h2>
+        <div class="seg" id="fw-filter" role="group" aria-label="Rule filter"><button data-filter="all" class="active">All</button><button data-filter="in">Inbound</button><button data-filter="out">Outbound</button><button data-filter="block">Block</button></div>
+        <label class="sr" for="fw-search">Search rules</label>
+        <input id="fw-search" type="search" placeholder="chrome" autocomplete="off">
+        <label class="check"><input type="checkbox" id="fw-enabled" checked> Enabled only</label>
+        <span class="meta" id="fw-count"></span>
+      </div>
+      <div class="glass tablewrap"><table id="fw-table"><thead><tr>
+        <th style="width:24%" data-fwsort="name">Name</th><th style="width:128px" data-fwsort="date">Added</th><th style="width:96px">Direction</th><th style="width:78px">Action</th><th style="width:88px">State</th><th>Application</th><th style="width:13%">Protocol / port</th><th style="width:12%">Remote address</th><th style="width:132px"><span class="sr">Actions</span></th>
+      </tr></thead><tbody></tbody></table><p class="empty" id="fw-empty" hidden></p></div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <article class="glass panel">
+        <h2>Settings</h2>
+        <label class="check"><input type="checkbox" id="set-autostart"> Start with Windows as administrator (hidden in the tray)</label>
+        <p class="hint" id="set-autostart-hint">Creates a scheduled task. Tulkar must be running as administrator to change this.</p>
+        <dl class="facts" id="set-facts"></dl>
+      </article>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

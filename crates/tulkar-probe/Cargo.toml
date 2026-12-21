@@ -1,0 +1,11 @@
+[package]
+name = "tulkar-probe"
+version = "0.1.0"
+edition = "2024"
+description = "CLI that prints one Tulkar snapshot"
+license = "MIT"
+repository = "https://github.com/br33z3/tulkar"
+
+[dependencies]
+serde_json = "1.0.157"
+tulkar-core = { version = "0.1.0", path = "../tulkar-core" }

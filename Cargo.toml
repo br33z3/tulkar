@@ -1,0 +1,8 @@
+﻿[workspace]
+resolver = "2"
+members = ["crates/tulkar-core", "crates/tulkar-probe", "crates/tulkar-app"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+
